@@ -1,0 +1,13 @@
+  ElementController                                                                                                                                                                 
+                                                                                                                                                                                    
+  GET  http://localhost:8080/api/elements                                                                                                                                           
+  GET  http://localhost:8080/api/elements/{id}                                                                                                                                      
+  POST http://localhost:8080/api/elements 
+
+
+  GameController
+
+  GET  http://localhost:8080/api/game/users/{userId}/elements
+  GET  http://localhost:8080/api/game/users/{userId}/discovered
+  POST http://localhost:8080/api/game/combine
+  POST http://localhost:8080/api/game/users/{userId}/rese

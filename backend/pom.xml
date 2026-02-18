@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pom.xml: Archivo de configuracion de Maven. Define las dependencias (librerias externas)
+     y la configuracion de compilacion del proyecto backend. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- spring-boot-starter-parent: Proyecto padre del que heredamos. Nos proporciona
+	     versiones predefinidas y compatibles de todas las librerias de Spring Boot. -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.5.10</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+
+	<!-- Identificacion de NUESTRO proyecto: grupo, nombre y version -->
+	<groupId>com.infinitecraft</groupId>
+	<artifactId>backend</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>backend</name>
+	<description>API REST para Infinite Craft</description>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+
+	<!-- Usamos Java 17 para compilar -->
+	<properties>
+		<java.version>17</java.version>
+	</properties>
+
+	<!-- DEPENDENCIAS: Las librerias externas que usa el proyecto -->
+	<dependencies>
+		<!-- spring-boot-starter-data-neo4j: Conecta Spring con la base de datos Neo4j.
+		     Nos permite usar anotaciones como @Node, @Repository, y escribir queries Cypher.
+		     Es la dependencia MAS IMPORTANTE del proyecto porque toda la persistencia
+		     de datos (elementos, usuarios, combinaciones) se hace con Neo4j. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-neo4j</artifactId>
+		</dependency>
+
+		<!-- spring-boot-starter-web: Incluye un servidor Tomcat embebido y soporte
+		     para crear controladores REST (@RestController, @GetMapping, @PostMapping...).
+		     Sin esta dependencia no podriamos exponer la API HTTP. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<!-- Lombok: Libreria que genera automaticamente getters, setters, constructores, etc.
+		     con anotaciones. En este proyecto no se usa activamente (los getters/setters
+		     estan escritos a mano), pero esta disponible por si se necesita. -->
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+
+		<!-- Dependencia para tests unitarios. scope=test significa que SOLO se usa
+		     al ejecutar tests, no se incluye en el .jar final. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<!-- PLUGINS DE COMPILACION -->
+	<build>
+		<plugins>
+			<!-- maven-compiler-plugin: Configura el compilador de Java.
+			     Aqui se registra Lombok como procesador de anotaciones para que
+			     el compilador lo reconozca y genere el codigo automatico. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+
+			<!-- spring-boot-maven-plugin: Permite empaquetar el proyecto como un .jar
+			     ejecutable con "mvn package". Se excluye Lombok del .jar final porque
+			     solo se necesita en tiempo de compilacion, no en ejecucion. -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<exclude>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

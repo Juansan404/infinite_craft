@@ -1,0 +1,816 @@
+/* ============================================================
+   styles.css: Hoja de estilos del frontend.
+   Usa una estetica RETRO / PIXEL ART / ARCADE:
+   - Fuente pixelada "Press Start 2P"
+   - Colores neon sobre fondo oscuro
+   - Bordes cuadrados (sin border-radius)
+   - Sombras tipo pixel (offsets enteros)
+   - Animaciones de brillo, parpadeo y shake
+   ============================================================ */
+
+/* Importa la fuente "Press Start 2P" de Google Fonts.
+   Es una fuente pixelada que simula texto de videojuegos retro de 8 bits. */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+/* Reset CSS: Elimina margenes y paddings por defecto de todos los elementos.
+   box-sizing: border-box hace que padding y border se incluyan dentro del width/height. */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* FONDO DE LA PAGINA: Color oscuro azulado con una cuadricula sutil verde
+   creada con dos gradientes lineales repetidos (horizontal y vertical).
+   image-rendering: pixelated fuerza renderizado pixelado en imagenes. */
+body {
+    font-family: 'Press Start 2P', cursive;
+    background: #0a0e27;
+    background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 157, 0.03) 2px, rgba(0, 255, 157, 0.03) 4px),
+        repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 255, 157, 0.03) 2px, rgba(0, 255, 157, 0.03) 4px);
+    height: 100vh;
+    overflow: hidden;
+    image-rendering: pixelated;
+}
+
+/* Contenedor principal: flexbox horizontal (sidebar a la izquierda, juego a la derecha).
+   Ocupa toda la altura de la ventana. */
+.game-container {
+    display: flex;
+    height: 100vh;
+    position: relative;
+}
+
+/* EFECTO SCANLINE: Simula las lineas horizontales de un monitor CRT antiguo.
+   Es un pseudo-elemento que se superpone a TODO el contenido con lineas
+   semitransparentes. pointer-events: none permite hacer click a traves de el.
+   z-index: 1000 lo coloca por encima de todo visualmente. */
+.game-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+    );
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* ============================================
+   SIDEBAR - BARRA LATERAL DE ELEMENTOS
+   ============================================ */
+/* Ancho fijo de 300px, fondo oscuro, borde verde neon a la derecha.
+   flex-direction: column apila los hijos verticalmente.
+   overflow-y: auto permite scroll si hay muchos elementos. */
+.sidebar {
+    width: 300px;
+    background: #1a1a2e;
+    border-right: 4px solid #00ff9d;
+    box-shadow:
+        inset -4px 0 0 #0f3460,
+        4px 0 20px rgba(0, 255, 157, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    position: relative;
+    z-index: 10;
+}
+
+/* Cabecera de la sidebar: gradiente rojo-azul con texto verde neon.
+   Contiene el titulo "Elementos" y el contador de descubiertos. */
+.sidebar-header {
+    padding: 20px;
+    background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+    color: #00ff9d;
+    text-align: center;
+    border-bottom: 4px solid #00ff9d;
+    box-shadow:
+        0 4px 0 #0f3460,
+        0 8px 20px rgba(233, 69, 96, 0.4);
+}
+
+/* Titulo con sombra de texto en capas para efecto de profundidad pixel art. */
+.sidebar-header h2 {
+    font-size: 0.9em;
+    margin-bottom: 15px;
+    text-shadow:
+        2px 2px 0 #e94560,
+        4px 4px 0 #0f3460;
+    letter-spacing: 2px;
+}
+
+/* Contador de elementos descubiertos: fondo oscuro con borde dorado. */
+.stats {
+    font-size: 0.7em;
+    color: #ffd700;
+    text-shadow: 2px 2px 0 #0f3460;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 8px;
+    border: 2px solid #ffd700;
+    margin-top: 10px;
+}
+
+/* Lista de tarjetas de elementos: columna con gap entre ellas. */
+.elements-list {
+    flex: 1;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* TARJETA DE ELEMENTO: Cada elemento arrastrable de la sidebar.
+   cursor: grab indica al usuario que se puede arrastrar.
+   user-select: none evita seleccion de texto al arrastrar.
+   box-shadow con offset crea efecto de profundidad pixel art. */
+.element-card {
+    background: #16213e;
+    border: 3px solid #00ff9d;
+    border-radius: 0;
+    padding: 12px;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.1s;
+    user-select: none;
+    box-shadow:
+        4px 4px 0 #0f3460,
+        8px 8px 0 rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+/* Flecha indicadora que aparece al pasar el raton sobre una tarjeta.
+   Empieza invisible (opacity: 0) y aparece en el hover. */
+.element-card::before {
+    content: '▶';
+    position: absolute;
+    left: -15px;
+    color: #00ff9d;
+    opacity: 0;
+    transition: all 0.2s;
+}
+
+/* Hover: la tarjeta se desplaza arriba-izquierda y cambia borde a dorado.
+   Da sensacion de que se "levanta" como un boton arcade. */
+.element-card:hover {
+    transform: translate(-4px, -4px);
+    border-color: #ffd700;
+    background: #1f2f4f;
+}
+
+/* La flecha se hace visible al hacer hover. */
+.element-card:hover::before {
+    opacity: 1;
+    left: -10px;
+}
+
+/* Al hacer click (active): la tarjeta se "hunde", cursor cambia a grabbing. */
+.element-card:active {
+    cursor: grabbing;
+    transform: translate(0, 0);
+    box-shadow:
+        2px 2px 0 #0f3460,
+        4px 4px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Clase que se anade durante el arrastre (dragstart en app.js).
+   Reduce opacidad y anade animacion de temblor. */
+.element-card.dragging {
+    opacity: 0.5;
+    animation: shake 0.5s infinite;
+}
+
+/* Animacion de temblor: mueve la tarjeta 2px en diagonal alternando. */
+@keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 2px); }
+    75% { transform: translate(2px, -2px); }
+}
+
+/* Emoji del elemento: tamano grande con sombra para profundidad. */
+.element-emoji {
+    font-size: 2em;
+    filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.5));
+}
+
+/* Nombre del elemento: texto verde neon pequeno con sombra pixel. */
+.element-name {
+    font-size: 0.65em;
+    font-weight: 600;
+    color: #00ff9d;
+    flex: 1;
+    text-shadow: 2px 2px 0 #0f3460;
+    letter-spacing: 1px;
+}
+
+/* ELEMENTOS BASICOS: Borde dorado y fondo verde oscuro para distinguirlos
+   de los descubiertos. Tienen animacion de brillo pulsante permanente. */
+.element-card.basic {
+    border-color: #ffd700;
+    background: #1a3a1a;
+    animation: pulse-glow 2s infinite;
+}
+
+/* Animacion: la sombra dorada pulsa entre 10px y 20px de difuminado. */
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 4px 4px 0 #0f3460, 0 0 10px rgba(255, 215, 0, 0.3); }
+    50% { box-shadow: 4px 4px 0 #0f3460, 0 0 20px rgba(255, 215, 0, 0.6); }
+}
+
+/* Boton "Ver descubrimientos": estilo arcade rojo con bordes verdes. */
+.show-all-btn {
+    margin: 15px;
+    padding: 15px;
+    background: #e94560;
+    color: #ffffff;
+    border: 3px solid #00ff9d;
+    border-radius: 0;
+    cursor: pointer;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.6em;
+    font-weight: bold;
+    transition: all 0.1s;
+    box-shadow:
+        4px 4px 0 #0f3460,
+        8px 8px 0 rgba(0, 0, 0, 0.3);
+    text-shadow: 2px 2px 0 #0f3460;
+    letter-spacing: 1px;
+}
+
+/* Hover: se "levanta" aumentando la sombra. */
+.show-all-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow:
+        6px 6px 0 #0f3460,
+        12px 12px 0 rgba(0, 0, 0, 0.3);
+    background: #ff5577;
+}
+
+/* Active: se "hunde" reduciendo la sombra. */
+.show-all-btn:active {
+    transform: translate(0, 0);
+    box-shadow:
+        2px 2px 0 #0f3460,
+        4px 4px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Boton RESET: rojo oscuro con borde rojo brillante. Estilo de peligro/warning. */
+.reset-btn {
+    margin: 15px;
+    margin-top: 5px;
+    padding: 15px;
+    background: #8b0000;
+    color: #ffffff;
+    border: 3px solid #ff0000;
+    border-radius: 0;
+    cursor: pointer;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.6em;
+    font-weight: bold;
+    transition: all 0.1s;
+    box-shadow:
+        4px 4px 0 #4a0000,
+        8px 8px 0 rgba(0, 0, 0, 0.3);
+    text-shadow: 2px 2px 0 #000000;
+    letter-spacing: 1px;
+}
+
+/* Hover del reset: parpadeo del borde entre rojo y dorado como advertencia. */
+.reset-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow:
+        6px 6px 0 #4a0000,
+        12px 12px 0 rgba(0, 0, 0, 0.3);
+    background: #b30000;
+    animation: warning-blink 0.5s infinite;
+}
+
+/* Animacion de advertencia: alterna borde rojo/dorado. */
+@keyframes warning-blink {
+    0%, 100% { border-color: #ff0000; }
+    50% { border-color: #ffd700; }
+}
+
+.reset-btn:active {
+    transform: translate(0, 0);
+    box-shadow:
+        2px 2px 0 #4a0000,
+        4px 4px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   CRAFT AREA - ZONA CENTRAL DE JUEGO
+   ============================================ */
+/* Area principal: ocupa el espacio restante (flex: 1), con padding y centrado. */
+.craft-area {
+    flex: 1;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    overflow-y: auto;
+    position: relative;
+    z-index: 5;
+}
+
+/* ESTACION DE CRAFTING: caja con borde verde neon, sombra pixel grande,
+   y brillo exterior verde. Contiene los 2 slots + boton combinar.
+   El pseudo-elemento ::before muestra el texto "[ CRAFTING STATION ]" encima. */
+.craft-zone {
+    background: #16213e;
+    border: 4px solid #00ff9d;
+    border-radius: 0;
+    padding: 40px;
+    box-shadow:
+        8px 8px 0 #0f3460,
+        16px 16px 0 rgba(0, 0, 0, 0.3),
+        0 0 30px rgba(0, 255, 157, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    position: relative;
+}
+
+/* Etiqueta "CRAFTING STATION" flotante sobre la zona de craft. */
+.craft-zone::before {
+    content: '[ CRAFTING STATION ]';
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #e94560;
+    padding: 5px 15px;
+    border: 3px solid #00ff9d;
+    font-size: 0.6em;
+    color: #00ff9d;
+    text-shadow: 2px 2px 0 #0f3460;
+    box-shadow: 4px 4px 0 #0f3460;
+}
+
+/* SLOT / ZONA DE SOLTAR: Cuadrado de 150x150 con borde discontinuo verde.
+   El fondo usa un patron diagonal (rayas) para indicar que esta vacio.
+   Los eventos de drag&drop se configuran en setupDragAndDrop() de app.js. */
+.drop-zone {
+    width: 150px;
+    height: 150px;
+    border: 4px dashed #00ff9d;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    position: relative;
+    background:
+        repeating-linear-gradient(45deg, #0a0e27, #0a0e27 10px, #16213e 10px, #16213e 20px);
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Clase anadida cuando un elemento se arrastra SOBRE el slot (dragover).
+   Borde dorado + animacion de parpadeo para indicar que se puede soltar. */
+.drop-zone.drag-over {
+    border-color: #ffd700;
+    background: rgba(255, 215, 0, 0.1);
+    transform: scale(1.05);
+    animation: border-blink 0.5s infinite;
+}
+
+/* Parpadeo del borde entre dorado y verde. */
+@keyframes border-blink {
+    0%, 100% { border-color: #ffd700; }
+    50% { border-color: #00ff9d; }
+}
+
+/* Clase anadida cuando el slot YA TIENE un elemento soltado.
+   Borde solido, fondo con gradiente, y brillo exterior verde.
+   fillSlot() en app.js anade esta clase. */
+.drop-zone.filled {
+    border-style: solid;
+    border-color: #00ff9d;
+    background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+    box-shadow:
+        inset 0 0 20px rgba(0, 255, 157, 0.3),
+        0 0 30px rgba(0, 255, 157, 0.5);
+}
+
+/* Texto "Arrastra aqui" dentro del slot vacio. */
+.drop-hint {
+    color: #00ff9d;
+    font-size: 0.6em;
+    text-align: center;
+    padding: 10px;
+    text-shadow: 2px 2px 0 #0f3460;
+    opacity: 0.7;
+    letter-spacing: 1px;
+}
+
+/* Cuando el slot esta lleno, el texto "Arrastra aqui" se oculta. */
+.drop-zone.filled .drop-hint {
+    display: none;
+}
+
+/* Emoji del elemento ya soltado en el slot: grande, con animacion de aparicion. */
+.dropped-element {
+    font-size: 4em;
+    animation: pixelPop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.5));
+}
+
+/* Animacion de pop: el emoji aparece desde tamano 0, crece un poco de mas (1.2)
+   y vuelve a su tamano normal (efecto rebote / overshoot). */
+@keyframes pixelPop {
+    0% {
+        transform: scale(0);
+        filter: blur(4px);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Signo "+" entre los dos slots: dorado, con sombra en capas,
+   y animacion de rotacion + escala pulsante. */
+.plus-sign {
+    font-size: 3em;
+    color: #ffd700;
+    font-weight: bold;
+    text-shadow:
+        2px 2px 0 #e94560,
+        4px 4px 0 #0f3460;
+    animation: rotate-pulse 2s infinite;
+}
+
+@keyframes rotate-pulse {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.2) rotate(180deg); }
+}
+
+/* BOTON COMBINAR: Estilo arcade con sombra pixel grande.
+   Empieza deshabilitado (disabled) y se activa cuando ambos slots estan llenos. */
+.combine-btn {
+    padding: 15px 40px;
+    background: #e94560;
+    color: #ffffff;
+    border: 4px solid #00ff9d;
+    border-radius: 0;
+    font-size: 0.8em;
+    font-family: 'Press Start 2P', cursive;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.1s;
+    box-shadow:
+        6px 6px 0 #0f3460,
+        12px 12px 0 rgba(0, 0, 0, 0.3);
+    text-shadow: 2px 2px 0 #0f3460;
+    letter-spacing: 2px;
+    position: relative;
+}
+
+/* Hover (solo si NO esta deshabilitado): se levanta con sombra mas grande. */
+.combine-btn:hover:not(:disabled) {
+    transform: translate(-4px, -4px);
+    box-shadow:
+        10px 10px 0 #0f3460,
+        20px 20px 0 rgba(0, 0, 0, 0.3);
+    background: #ff5577;
+}
+
+.combine-btn:active:not(:disabled) {
+    transform: translate(0, 0);
+    box-shadow:
+        2px 2px 0 #0f3460,
+        4px 4px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Estado deshabilitado: gris, sin interaccion. */
+.combine-btn:disabled {
+    background: #444;
+    border-color: #666;
+    color: #888;
+    cursor: not-allowed;
+    box-shadow:
+        4px 4px 0 #222,
+        8px 8px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   RESULT AREA - ZONA DE RESULTADO
+   ============================================ */
+/* Caja con borde dorado que aparece 3 segundos tras una combinacion exitosa.
+   Oculta por defecto (display:none en el HTML), showResult() la muestra. */
+.result-area {
+    background: #16213e;
+    border: 4px solid #ffd700;
+    border-radius: 0;
+    padding: 40px;
+    box-shadow:
+        8px 8px 0 #0f3460,
+        16px 16px 0 rgba(0, 0, 0, 0.3),
+        0 0 40px rgba(255, 215, 0, 0.4);
+    min-width: 300px;
+}
+
+.result-animation {
+    text-align: center;
+}
+
+/* Emoji del resultado: muy grande (6em), con animacion espectacular de aparicion. */
+.result-element {
+    font-size: 6em;
+    animation: mega-pop 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.5));
+}
+
+/* Animacion mega-pop: el emoji gira 180 grados, aparece borroso y con color
+   alterado (hue-rotate), y se estabiliza en su posicion final. */
+@keyframes mega-pop {
+    0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+        filter: blur(10px) hue-rotate(180deg);
+    }
+    50% {
+        transform: scale(1.3) rotate(0deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+        filter: blur(0) hue-rotate(0deg);
+    }
+}
+
+/* Mensaje de resultado: texto dorado con sombra roja-azul. */
+.result-message {
+    margin-top: 20px;
+    font-size: 0.7em;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow:
+        2px 2px 0 #e94560,
+        4px 4px 0 #0f3460;
+    letter-spacing: 1px;
+}
+
+/* Cuando el resultado es NUEVO (.new), el texto parpadea entre verde y dorado
+   y flota arriba/abajo. showResult() anade esta clase si esNuevo=true. */
+.result-message.new {
+    color: #00ff9d;
+    animation: blink-color 0.5s infinite, float 2s ease-in-out infinite;
+}
+
+@keyframes blink-color {
+    0%, 100% { color: #00ff9d; }
+    50% { color: #ffd700; }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* ============================================
+   WORKING AREA - AREA DE TRABAJO INFERIOR
+   ============================================ */
+/* Caja verde con borde solido. Aqui se acumulan los elementos resultantes
+   para poder arrastrarlos de nuevo a los slots sin volver a la sidebar. */
+.working-area {
+    background: #16213e;
+    border: 4px solid #00ff9d;
+    border-radius: 0;
+    padding: 30px;
+    width: 100%;
+    max-width: 900px;
+    box-shadow:
+        8px 8px 0 #0f3460,
+        16px 16px 0 rgba(0, 0, 0, 0.3);
+}
+
+.working-area h3 {
+    color: #ffd700;
+    margin-bottom: 10px;
+    font-size: 0.8em;
+    text-shadow:
+        2px 2px 0 #e94560,
+        4px 4px 0 #0f3460;
+    letter-spacing: 2px;
+}
+
+.working-area .hint {
+    color: #00ff9d;
+    font-size: 0.5em;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0 #0f3460;
+    opacity: 0.8;
+}
+
+/* Zona de elementos del area de trabajo: flexbox con wrap para que las tarjetas
+   se distribuyan en filas. Patron diagonal de fondo indica zona receptora. */
+.working-elements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    min-height: 100px;
+    padding: 20px;
+    border: 3px dashed #00ff9d;
+    border-radius: 0;
+    background: repeating-linear-gradient(
+        45deg,
+        #0a0e27,
+        #0a0e27 10px,
+        #16213e 10px,
+        #16213e 20px
+    );
+}
+
+/* Cuando el area de trabajo esta vacia, muestra un texto placeholder
+   con el pseudo-elemento ::after. */
+.working-elements:empty::after {
+    content: "[ WAITING FOR DISCOVERIES... ]";
+    color: #00ff9d;
+    font-size: 0.6em;
+    opacity: 0.5;
+    text-shadow: 2px 2px 0 #0f3460;
+}
+
+/* ============================================
+   MODAL - VENTANA DE DESCUBRIMIENTOS
+   ============================================ */
+/* Fondo oscuro semitransparente que cubre toda la pantalla.
+   z-index: 2000 lo pone por encima de todo (incluso del efecto scanline). */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 14, 39, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn 0.3s;
+}
+
+/* Contenido del modal: caja con borde verde grueso y sombra pixel grande.
+   max-height: 80vh con overflow-y: auto permite scroll si hay muchos descubrimientos. */
+.modal-content {
+    background: #16213e;
+    border: 6px solid #00ff9d;
+    border-radius: 0;
+    padding: 40px;
+    max-width: 900px;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow:
+        10px 10px 0 #0f3460,
+        20px 20px 0 rgba(0, 0, 0, 0.5),
+        0 0 50px rgba(0, 255, 157, 0.3);
+}
+
+.modal-content h2 {
+    color: #ffd700;
+    font-size: 1em;
+    text-align: center;
+    margin-bottom: 30px;
+    text-shadow:
+        2px 2px 0 #e94560,
+        4px 4px 0 #0f3460;
+    letter-spacing: 2px;
+}
+
+/* Boton X de cerrar: rojo, rota 90 grados al hacer hover. */
+.close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 1.5em;
+    cursor: pointer;
+    color: #e94560;
+    transition: all 0.2s;
+    text-shadow: 2px 2px 0 #0f3460;
+}
+
+.close:hover {
+    color: #ff5577;
+    transform: scale(1.2) rotate(90deg);
+}
+
+/* Cuadricula de descubrimientos: CSS Grid con columnas que se adaptan
+   automaticamente (minimo 120px, maximo 1fr = fraccion disponible). */
+.discoveries-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+/* Cada elemento descubierto en la cuadricula del modal. */
+.discovery-item {
+    background: #1a1a2e;
+    border: 3px solid #00ff9d;
+    border-radius: 0;
+    padding: 15px;
+    text-align: center;
+    transition: all 0.2s;
+    box-shadow:
+        4px 4px 0 #0f3460,
+        8px 8px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Hover: se levanta y cambia borde a dorado. */
+.discovery-item:hover {
+    transform: translate(-4px, -4px);
+    border-color: #ffd700;
+    box-shadow:
+        8px 8px 0 #0f3460,
+        16px 16px 0 rgba(0, 0, 0, 0.3);
+}
+
+.discovery-item .emoji {
+    font-size: 2.5em;
+    margin-bottom: 8px;
+    filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.5));
+}
+
+.discovery-item .name {
+    font-size: 0.5em;
+    font-weight: 600;
+    color: #00ff9d;
+    text-shadow: 2px 2px 0 #0f3460;
+    letter-spacing: 1px;
+}
+
+/* ============================================
+   SCROLLBAR PERSONALIZADA (solo Chrome/Edge/Safari)
+   ============================================ */
+/* Estilo retro: fondo oscuro, pista con borde verde, thumb rojo con borde verde. */
+::-webkit-scrollbar {
+    width: 16px;
+    background: #0a0e27;
+}
+
+::-webkit-scrollbar-track {
+    background: #16213e;
+    border: 2px solid #00ff9d;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #e94560;
+    border: 2px solid #00ff9d;
+    box-shadow: inset 2px 2px 0 #ff5577;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #ff5577;
+}
+
+/* ============================================
+   RESPONSIVE - PANTALLAS PEQUENAS (<768px)
+   ============================================ */
+/* En movil: la sidebar va arriba (flex-direction: column) en vez de a la izquierda.
+   Los slots de crafting se apilan verticalmente. */
+@media (max-width: 768px) {
+    body {
+        font-size: 10px;
+    }
+
+    .game-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        max-height: 40vh;
+        border-right: none;
+        border-bottom: 4px solid #00ff9d;
+    }
+
+    .craft-zone {
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .drop-zone {
+        width: 120px;
+        height: 120px;
+    }
+
+    /* El "+" se rota 90 grados para que quede entre los slots apilados. */
+    .plus-sign {
+        transform: rotate(90deg);
+    }
+}

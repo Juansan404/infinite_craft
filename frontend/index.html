@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Craft</title>
+    <!-- Enlaza la hoja de estilos CSS que define toda la apariencia visual -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- CONTENEDOR PRINCIPAL: usa flexbox para dividir la pantalla en sidebar + area de juego -->
+<div class="game-container">
+
+    <!-- ===================== SIDEBAR IZQUIERDO ===================== -->
+    <!-- Barra lateral donde aparecen todos los elementos disponibles del usuario -->
+    <aside class="sidebar">
+
+        <!-- Cabecera de la sidebar: titulo + contador de descubrimientos -->
+        <div class="sidebar-header">
+            <h2>Elementos</h2>
+            <div class="stats">
+                <!-- Este <span> se actualiza dinamicamente desde app.js con el
+                     numero real de elementos descubiertos (funcion loadDiscoveredElements) -->
+                <span id="discoveredCount">4</span> descubiertos
+            </div>
+        </div>
+
+        <!-- Contenedor donde app.js inyecta las tarjetas de elementos arrastrables.
+             La funcion renderElementsList() genera el HTML de cada tarjeta aqui dentro. -->
+        <div id="elementsList" class="elements-list"></div>
+
+        <!-- Boton que abre el modal con todos los descubrimientos del usuario.
+             onclick llama a la funcion showAllDiscovered() de app.js -->
+        <button class="show-all-btn" onclick="showAllDiscovered()">
+            Ver descubrimientos
+        </button>
+
+        <!-- Boton de reseteo: borra todo el progreso del usuario excepto los 4 basicos.
+             onclick llama a resetProgress() que pide confirmacion antes de ejecutar. -->
+        <button class="reset-btn" onclick="resetProgress()">
+            RESET
+        </button>
+    </aside>
+
+    <!-- ===================== AREA PRINCIPAL DE JUEGO ===================== -->
+    <main class="craft-area">
+
+        <!-- ZONA DE CRAFTING: los dos slots donde se arrastran elementos + boton combinar -->
+        <div class="craft-zone">
+
+            <!-- SLOT 1: Zona donde se suelta el primer elemento.
+                 data-slot="1" permite a app.js saber en que slot se solto el elemento.
+                 Los eventos dragover/drop se configuran en setupDragAndDrop() de app.js. -->
+            <div class="drop-zone" id="slot1" data-slot="1">
+                <span class="drop-hint">Arrastra aquí</span>
+            </div>
+
+            <!-- Signo "+" decorativo entre los dos slots -->
+            <div class="plus-sign">+</div>
+
+            <!-- SLOT 2: Zona para el segundo elemento. Misma logica que slot 1. -->
+            <div class="drop-zone" id="slot2" data-slot="2">
+                <span class="drop-hint">Arrastra aquí</span>
+            </div>
+
+            <!-- BOTON COMBINAR: Empieza deshabilitado (disabled).
+                 Se habilita cuando AMBOS slots estan ocupados (en fillSlot() de app.js).
+                 Al pulsarlo, llama a combineElements() que hace la peticion POST al backend. -->
+            <button class="combine-btn" id="combineBtn" disabled onclick="combineElements()">
+                Combinar
+            </button>
+        </div>
+
+        <!-- AREA DE RESULTADO: Oculta por defecto (display:none).
+             Se muestra temporalmente (3 segundos) cuando una combinacion tiene exito.
+             showResult() de app.js la hace visible y rellena el emoji + mensaje. -->
+        <div class="result-area" id="resultArea" style="display:none;">
+            <div class="result-animation">
+                <!-- Aqui se muestra el emoji del elemento resultante -->
+                <div id="resultElement" class="result-element"></div>
+                <!-- Aqui se muestra el mensaje: "Vapor - ¡Nuevo descubrimiento!" -->
+                <p id="resultMessage" class="result-message"></p>
+            </div>
+        </div>
+
+        <!-- AREA DE TRABAJO: Zona inferior donde se acumulan los elementos resultantes.
+             Permite reutilizar elementos sin tener que volver a buscarlos en la sidebar.
+             addToWorkingArea() de app.js anade tarjetas arrastrables aqui. -->
+        <div class="working-area">
+            <h3>Área de trabajo</h3>
+            <p class="hint">Arrastra elementos aquí para reutilizarlos</p>
+            <div id="workingArea" class="working-elements"></div>
+        </div>
+    </main>
+</div>
+
+<!-- ===================== MODAL DE DESCUBRIMIENTOS ===================== -->
+<!-- Ventana emergente que muestra TODOS los elementos descubiertos en forma de cuadricula.
+     Empieza oculta (display:none). Se abre con showAllDiscovered() y se cierra
+     con closeModal() o pulsando ESC o clickando fuera del modal. -->
+<div id="discoveryModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <!-- Boton X para cerrar el modal -->
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2>Tus Descubrimientos</h2>
+        <!-- Cuadricula donde app.js inyecta los elementos descubiertos -->
+        <div id="allDiscoveries" class="discoveries-grid"></div>
+    </div>
+</div>
+
+<!-- Se carga al final del body para que el HTML ya exista cuando el JS se ejecute.
+     Esto es importante porque app.js accede a elementos del DOM (getElementById, etc.). -->
+<script src="app.js"></script>
+</body>
+</html>
